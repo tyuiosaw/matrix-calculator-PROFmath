@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Матричный Атлас</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #27ae60;
+            --background-color: #ecf0f1;
+            --text-color: #2c3e50;
+            --error-color: #e74c3c;
+            --border-color: #bdc3c7;
+            --matrix-bg: #ffffff;
+        }
+
+        .dark-theme {
+            --primary-color: #34495e;
+            --secondary-color: #2980b9;
+            --accent-color: #2ecc71;
+            --background-color: #2c3e50;
+            --text-color: #ecf0f1;
+            --error-color: #c0392b;
+            --border-color: #7f8c8d;
+            --matrix-bg: #34495e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Левая панель - управление */
+        .control-panel {
+            width: 300px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 5px;
+        }
+
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+
+        .btn-accent:hover {
+            background-color: #229954;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: white;
+            color: var(--text-color);
+        }
+
+        .matrix-size-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .matrix-size-controls input {
+            flex: 1;
+        }
+
+        /* Центральная область - матрицы */
+        .matrix-area {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-x: auto;
+        }
+
+        .matrix-container {
+            background-color: var(--matrix-bg);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .matrix-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .matrix-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .matrix-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .matrix-table {
+            display: table;
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+
+        .matrix-row {
+            display: table-row;
+        }
+
+        .matrix-cell {
+            display: table-cell;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .matrix-cell input {
+            width: 100%;
+            border: none;
+            text-align: center;
+            background: transparent;
+            color: var(--text-color);
+        }
+
+        .matrix-cell input:focus {
+            outline: none;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .matrix-resize {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        /* Правая панель - результаты */
+        .result-panel {
+            width: 350px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .result-area {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .error {
+            color: var(--error-color);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .step-solution {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .control-panel, .result-panel {
+                width: 100%;
+            }
+            
+            .matrix-area {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Левая панель управления -->
+        <div class="control-panel">
+            <div class="control-section">
+                <h3>Операции с матрицами</h3>
+                <select id="operationSelect">
+                    <option value="add">Сложение (A + B)</option>
+                    <option value="subtract">Вычитание (A - B)</option>
+                    <option value="multiply">Умножение (A × B)</option>
+                    <option value="scalar">Умножение на скаляр (k × A)</option>
+                    <option value="transpose">Транспонирование (Aᵀ)</option>
+                    <option value="determinant">Определитель (det A)</option>
+                </select>
+                <button class="btn" id="calculateBtn">Вычислить</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Генератор матриц</h3>
+                <select id="matrixTemplate">
+                    <option value="zero">Нулевая матрица</option>
+                    <option value="identity">Единичная матрица</option>
+                    <option value="diagonal">Диагональная матрица</option>
+                    <option value="random">Случайная матрица</option>
+                </select>
+                <div class="matrix-size-controls">
+                    <input type="number" id="templateRows" placeholder="Строки" min="1" value="3">
+                    <input type="number" id="templateCols" placeholder="Столбцы" min="1" value="3">
+                </div>
+                <button class="btn btn-accent" id="generateBtn">Сгенерировать</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Управление матрицами</h3>
+                <button class="btn" id="addMatrixBtn">Добавить матрицу</button>
+                <button class="btn" id="clearAllBtn">Очистить все</button>
+            </div>
+
+            <div class="control-section">
+                <h3>Текстовый ввод/экспорт</h3>
+                <textarea id="textInput" placeholder="Введите матрицу в формате: [[1,2],[3,4]]" rows="4" style="width:100%; padding:8px; border-radius:4px;"></textarea>
+                <button class="btn" id="importBtn">Импортировать в A</button>
+                <button class="btn" id="exportBtn">Экспортировать A</button>
+            </div>
+        </div>
+
+        <!-- Центральная область с матрицами -->
+        <div class="matrix-area" id="matrixArea">
+            <!-- Матрицы будут добавляться динамически -->
+        </div>
+
+        <!-- Правая панель результатов -->
+        <div class="result-panel">
+            <h3>Результаты</h3>
+            <div class="result-area" id="resultArea">
+                <p>Результаты вычислений будут отображаться здесь</p>
+            </div>
+
+            <h3 style="margin-top: 20px;">История операций</h3>
+            <div class="result-area" id="historyArea">
+                <p>История операций пуста</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Модель (Model) - ядро приложения для работы с матрицами
+        class MatrixModel {
+            constructor() {
+                this.matrices = {};
+                this.history = [];
+                this.nextMatrixId = 0;
+            }
+
+            // Создание новой матрицы
+            createMatrix(rows, cols, data = null) {
+                const id = `matrix${this.nextMatrixId++}`;
+                const matrix = {
+                    id: id,
+                    rows: rows,
+                    cols: cols,
+                    data: data || this.createEmptyMatrix(rows, cols)
+                };
+                this.matrices[id] = matrix;
+                return matrix;
+            }
+
+            // Создание пустой матрицы
+            createEmptyMatrix(rows, cols) {
+                const matrix = [];
+                for (let i = 0; i < rows; i++) {
+                    matrix.push(Array(cols).fill(0));
+                }
+                return matrix;
+            }
+
+            // Генерация матрицы по шаблону
+            generateMatrix(template, rows, cols, values = []) {
+                switch (template) {
+                    case 'zero':
+                        return this.createEmptyMatrix(rows, cols);
+                    case 'identity':
+                        const identity = this.createEmptyMatrix(rows, cols);
+                        for (let i = 0; i < Math.min(rows, cols); i++) {
+                            identity[i][i] = 1;
+                        }
+                        return identity;
+                    case 'diagonal':
+                        const diagonal = this.createEmptyMatrix(rows, cols);
+                        for (let i = 0; i < Math.min(rows, cols, values.length); i++) {
+                            diagonal[i][i] = values[i] || 1;
+                        }
+                        return diagonal;
+                    case 'random':
+                        const random = this.createEmptyMatrix(rows, cols);
+                        for (let i = 0; i < rows; i++) {
+                            for (let j = 0; j < cols; j++) {
+                                random[i][j] = Math.round(Math.random() * 20 - 10); // от -10 до 10
+                            }
+                        }
+                        return random;
+                    default:
+                        return this.createEmptyMatrix(rows, cols);
+                }
+            }
+
+            // Получение матрицы по ID
+            getMatrix(id) {
+                return this.matrices[id];
+            }
+
+            // Обновление данных матрицы
+            updateMatrix(id, data) {
+                if (this.matrices[id]) {
+                    this.matrices[id].data = data;
+                    return true;
+                }
+                return false;
+            }
+
+            // Изменение размера матрицы
+            resizeMatrix(id, newRows, newCols) {
+                const matrix = this.matrices[id];
+                if (!matrix) return false;
+
+                const newData = this.createEmptyMatrix(newRows, newCols);
+                
+                // Копируем существующие данные
+                for (let i = 0; i < Math.min(matrix.rows, newRows); i++) {
+                    for (let j = 0; j < Math.min(matrix.cols, newCols); j++) {
+                        newData[i][j] = matrix.data[i][j];
+                    }
+                }
+                
+                matrix.rows = newRows;
+                matrix.cols = newCols;
+                matrix.data = newData;
+                
+                return true;
+            }
+
+            // Удаление матрицы
+            removeMatrix(id) {
+                if (this.matrices[id]) {
+                    delete this.matrices[id];
+                    return true;
+                }
+                return false;
+            }
+
+            // Парсинг матрицы из текста
+            parseMatrix(text) {
+                try {
+                    // Убираем пробелы и переносы строк
+                    const cleanText = text.replace(/\s+/g, '');
+                    
+                    // Проверяем формат [[1,2],[3,4]]
+                    if (!cleanText.startsWith('[') || !cleanText.endsWith(']')) {
+                        throw new Error('Неверный формат матрицы');
+                    }
+                    
+                    // Парсим JSON
+                    const parsed = JSON.parse(cleanText);
+                    
+                    // Проверяем, что это массив массивов
+                    if (!Array.isArray(parsed) || !parsed.every(Array.isArray)) {
+                        throw new Error('Матрица должна быть массивом массивов');
+                    }
+                    
+                    // Проверяем, что все строки имеют одинаковую длину
+                    const cols = parsed[0].length;
+                    if (!parsed.every(row => row.length === cols)) {
+                        throw new Error('Все строки матрицы должны иметь одинаковую длину');
+                    }
+                    
+                    return parsed;
+                } catch (error) {
+                    throw new Error(`Ошибка парсинга: ${error.message}`);
+                }
+            }
+
+            // Преобразование матрицы в текст
+            matrixToString(matrixData) {
+                return JSON.stringify(matrixData);
+            }
+
+            // Математические операции
+            addMatrices(a, b) {
+                if (a.rows !== b.rows || a.cols !== b.cols) {
+                    throw new Error('Матрицы должны быть одного размера для сложения');
+                }
+                
+                const result = this.createEmptyMatrix(a.rows, a.cols);
+                for (let i = 0; i < a.rows; i++) {
+                    for (let j = 0; j < a.cols; j++) {
+                        result[i][j] = a.data[i][j] + b.data[i][j];
+                    }
+                }
+                return result;
+            }
+
+            subtractMatrices(a, b) {
+                if (a.rows !== b.rows || a.cols !== b.cols) {
+                    throw new Error('Матрицы должны быть одного размера для вычитания');
+                }
+                
+                const result = this.createEmptyMatrix(a.rows, a.cols);
+                for (let i = 0; i < a.rows; i++) {
+                    for (let j = 0; j < a.cols; j++) {
+                        result[i][j] = a.data[i][j] - b.data[i][j];
+                    }
+                }
+                return result;
+            }
+
+            multiplyMatrices(a, b) {
+                if (a.cols !== b.rows) {
+                    throw new Error('Количество столбцов матрицы A должно равняться количеству строк матрицы B');
+                }
+                
+                const result = this.createEmptyMatrix(a.rows, b.cols);
+                for (let i = 0; i < a.rows; i++) {
+                    for (let j = 0; j < b.cols; j++) {
+                        let sum = 0;
+                        for (let k = 0; k < a.cols; k++) {
+                            sum += a.data[i][k] * b.data[k][j];
+                        }
+                        result[i][j] = sum;
+                    }
+                }
+                return result;
+            }
+
+            multiplyByScalar(matrix, scalar) {
+                const result = this.createEmptyMatrix(matrix.rows, matrix.cols);
+                for (let i = 0; i < matrix.rows; i++) {
+                    for (let j = 0; j < matrix.cols; j++) {
+                        result[i][j] = matrix.data[i][j] * scalar;
+                    }
+                }
+                return result;
+            }
+
+            transposeMatrix(matrix) {
+                const result = this.createEmptyMatrix(matrix.cols, matrix.rows);
+                for (let i = 0; i < matrix.rows; i++) {
+                    for (let j = 0; j < matrix.cols; j++) {
+                        result[j][i] = matrix.data[i][j];
+                    }
+                }
+                return result;
+            }
+
+            // Вычисление определителя (методом Гаусса)
+            determinant(matrix) {
+                if (matrix.rows !== matrix.cols) {
+                    throw new Error('Матрица должна быть квадратной для вычисления определителя');
+                }
+                
+                const n = matrix.rows;
+                // Создаем копию матрицы
+                const mat = matrix.data.map(row => [...row]);
+                let det = 1;
+                
+                for (let i = 0; i < n; i++) {
+
+                    let maxRow = i;
+                    for (let j = i + 1; j < n; j++) {
+                        if (Math.abs(mat[j][i]) > Math.abs(mat[maxRow][i])) {
+                            maxRow = j;
+                        }
+                    }
+
+                    if (mat[maxRow][i] === 0) {
+                        return 0;
+                    }
+
+                    if (maxRow !== i) {
+                        [mat[i], mat[maxRow]] = [mat[maxRow], mat[i]];
+                        det *= -1; 
+                    }
+            
+                    for (let j = i + 1; j < n; j++) {
+                        const factor = mat[j][i] / mat[i][i];
+                        for (let k = i; k < n; k++) {
+                            mat[j][k] -= factor * mat[i][k];
+                        }
+                    }
+                    
+                    det *= mat[i][i];
+                }
+                
+                return det;
+            }
+
+            addToHistory(operation, result) {
+                this.history.push({
+                    operation: operation,
+                    result: result,
+                    timestamp: new Date().toLocaleString()
+                });
+                
+                if (this.history.length > 50) {
+                    this.history.shift();
+                }
+            }
+
+
+            clearHistory() {
+                this.history = [];
+            }
+        }
+
+        class MatrixView {
+            constructor() {
+                this.matrixArea = document.getElementById('matrixArea');
+                this.resultArea = document.getElementById('resultArea');
+                this.historyArea = document.getElementById('historyArea');
+            }
+
+
+            createMatrixUI(matrix) {
+                const container = document.createElement('div');
+                container.className = 'matrix-container';
+                container.id = `container-${matrix.id}`;
+                
+                const header = document.createElement('div');
+                header.className = 'matrix-header';
+                
+                const title = document.createElement('div');
+                title.className = 'matrix-title';
+                title.textContent = `Матрица ${matrix.id.toUpperCase()}`;
+                
+                const controls = document.createElement('div');
+                controls.className = 'matrix-controls';
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'btn';
+                removeBtn.textContent = 'Удалить';
+                removeBtn.onclick = () => this.onRemoveMatrix(matrix.id);
+                
+                controls.appendChild(removeBtn);
+                header.appendChild(title);
+                header.appendChild(controls);
+                
+                const table = document.createElement('div');
+                table.className = 'matrix-table';
+                table.id = `table-${matrix.id}`;
+                
+                this.updateMatrixTable(matrix, table);
+                
+                const resizeControls = document.createElement('div');
+                resizeControls.className = 'matrix-resize';
+                
+                const rowsInput = document.createElement('input');
+                rowsInput.type = 'number';
+                rowsInput.min = '1';
+                rowsInput.value = matrix.rows;
+                rowsInput.placeholder = 'Строки';
+                
+                const colsInput = document.createElement('input');
+                colsInput.type = 'number';
+                colsInput.min = '1';
+                colsInput.value = matrix.cols;
+                colsInput.placeholder = 'Столбцы';
+                
+                const resizeBtn = document.createElement('button');
+                resizeBtn.className = 'btn';
+                resizeBtn.textContent = 'Изменить размер';
+                resizeBtn.onclick = () => this.onResizeMatrix(matrix.id, parseInt(rowsInput.value), parseInt(colsInput.value));
+                
+                resizeControls.appendChild(rowsInput);
+                resizeControls.appendChild(colsInput);
+                resizeControls.appendChild(resizeBtn);
+                
+                container.appendChild(header);
+                container.appendChild(table);
+                container.appendChild(resizeControls);
+                
+                this.matrixArea.appendChild(container);
+            }
+
+            updateMatrixTable(matrix, tableElement = null) {
+                if (!tableElement) {
+                    tableElement = document.getElementById(`table-${matrix.id}`);
+                }
+                
+                tableElement.innerHTML = '';
+                
+                for (let i = 0; i < matrix.rows; i++) {
+                    const row = document.createElement('div');
+                    row.className = 'matrix-row';
+                    
+                    for (let j = 0; j < matrix.cols; j++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'matrix-cell';
+                        
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.value = matrix.data[i][j];
+                        input.dataset.row = i;
+                        input.dataset.col = j;
+                        input.onchange = (e) => this.onMatrixValueChange(matrix.id, i, j, e.target.value);
+                        
+                        cell.appendChild(input);
+                        row.appendChild(cell);
+                    }
+                    
+                    tableElement.appendChild(row);
+                }
+            }
+
+            removeMatrixUI(matrixId) {
+                const container = document.getElementById(`container-${matrixId}`);
+                if (container) {
+                    container.remove();
+                }
+            }
+
+            displayResult(result, operation) {
+                this.resultArea.innerHTML = '';
+                
+                const title = document.createElement('h4');
+                title.textContent = `Результат: ${operation}`;
+                this.resultArea.appendChild(title);
+                
+                if (typeof result === 'number') {
+
+                    const value = document.createElement('p');
+                    value.textContent = result;
+                    value.style.fontSize = '1.5rem';
+                    value.style.textAlign = 'center';
+                    value.style.marginTop = '15px';
+                    this.resultArea.appendChild(value);
+                } else if (Array.isArray(result)) {
+
+                    const table = document.createElement('div');
+                    table.className = 'matrix-table';
+                    
+                    for (let i = 0; i < result.length; i++) {
+                        const row = document.createElement('div');
+                        row.className = 'matrix-row';
+                        
+                        for (let j = 0; j < result[i].length; j++) {
+                            const cell = document.createElement('div');
+                            cell.className = 'matrix-cell';
+                            cell.textContent = result[i][j];
+                            row.appendChild(cell);
+                        }
+                        
+                        table.appendChild(row);
+                    }
+                    
+                    this.resultArea.appendChild(table);
+
+                    const saveBtn = document.createElement('button');
+                    saveBtn.className = 'btn btn-accent';
+                    saveBtn.textContent = 'Сохранить как новую матрицу';
+                    saveBtn.style.marginTop = '15px';
+                    saveBtn.onclick = () => this.onSaveResult(result);
+                    this.resultArea.appendChild(saveBtn);
+                } else {
+
+                    const text = document.createElement('p');
+                    text.textContent = result;
+                    this.resultArea.appendChild(text);
+                }
+            }
+
+            displayError(message) {
+                this.resultArea.innerHTML = '';
+                
+                const error = document.createElement('div');
+                error.className = 'error';
+                error.textContent = `Ошибка: ${message}`;
+                this.resultArea.appendChild(error);
+            }
+
+            updateHistory(history) {
+                this.historyArea.innerHTML = '';
+                
+                if (history.length === 0) {
+                    const emptyMsg = document.createElement('p');
+                    emptyMsg.textContent = 'История операций пуста';
+                    this.historyArea.appendChild(emptyMsg);
+                    return;
+                }
+                
+                for (let i = history.length - 1; i >= 0; i--) {
+                    const item = history[i];
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    const operation = document.createElement('div');
+                    operation.textContent = item.operation;
+                    operation.style.fontWeight = 'bold';
+                    
+                    const timestamp = document.createElement('div');
+                    timestamp.textContent = item.timestamp;
+                    timestamp.style.fontSize = '0.8rem';
+                    timestamp.style.opacity = '0.7';
+                    
+                    historyItem.appendChild(operation);
+                    historyItem.appendChild(timestamp);
+                    
+                    historyItem.onclick = () => this.onHistoryItemClick(item);
+                    
+                    this.historyArea.appendChild(historyItem);
+                }
+            }
+
+            setCallbacks(callbacks) {
+                this.onRemoveMatrix = callbacks.onRemoveMatrix;
+                this.onResizeMatrix = callbacks.onResizeMatrix;
+                this.onMatrixValueChange = callbacks.onMatrixValueChange;
+                this.onSaveResult = callbacks.onSaveResult;
+                this.onHistoryItemClick = callbacks.onHistoryItemClick;
+            }
+        }
+
+        class MatrixController {
+            constructor(model, view) {
+                this.model = model;
+                this.view = view;
+
+                this.view.setCallbacks({
+                    onRemoveMatrix: (id) => this.removeMatrix(id),
+                    onResizeMatrix: (id, rows, cols) => this.resizeMatrix(id, rows, cols),
+                    onMatrixValueChange: (id, row, col, value) => this.updateMatrixValue(id, row, col, value),
+                    onSaveResult: (data) => this.saveResultAsMatrix(data),
+                    onHistoryItemClick: (item) => this.displayHistoryItem(item)
+                });
+
+                this.init();
+            }
+
+            init() {
+                this.addMatrix(3, 3);
+                this.addMatrix(3, 3);
+
+                document.getElementById('calculateBtn').onclick = () => this.calculate();
+                document.getElementById('addMatrixBtn').onclick = () => this.addMatrix(2, 2);
+                document.getElementById('clearAllBtn').onclick = () => this.clearAll();
+                document.getElementById('generateBtn').onclick = () => this.generateMatrix();
+                document.getElementById('importBtn').onclick = () => this.importMatrix();
+                document.getElementById('exportBtn').onclick = () => this.exportMatrix();
+                document.getElementById('themeToggle').onclick = () => this.toggleTheme();
+
+                this.updateHistory();
+            }
+
+            addMatrix(rows, cols) {
+                const matrix = this.model.createMatrix(rows, cols);
+                this.view.createMatrixUI(matrix);
+            }
+
+            removeMatrix(id) {
+                if (Object.keys(this.model.matrices).length <= 1) {
+                    alert('Должна остаться хотя бы одна матрица');
+                    return;
+                }
+                
+                if (this.model.removeMatrix(id)) {
+                    this.view.removeMatrixUI(id);
+                }
+            }
+
+            resizeMatrix(id, rows, cols) {
+                if (rows < 1 || cols < 1) {
+                    this.view.displayError('Размеры матрицы должны быть положительными числами');
+                    return;
+                }
+                
+                if (this.model.resizeMatrix(id, rows, cols)) {
+                    const matrix = this.model.getMatrix(id);
+                    this.view.updateMatrixTable(matrix);
+                }
+            }
+
+            updateMatrixValue(id, row, col, value) {
+                const matrix = this.model.getMatrix(id);
+                if (matrix) {
+                    const numValue = parseFloat(value);
+                    if (!isNaN(numValue)) {
+                        matrix.data[row][col] = numValue;
+                        this.model.updateMatrix(id, matrix.data);
+                    } else {
+                        this.view.displayError('Введите корректное числовое значение');
+                    }
+                }
+            }
+
+            calculate() {
+                const operation = document.getElementById('operationSelect').value;
+                const matrices = Object.values(this.model.matrices);
+                
+                if (matrices.length < 1) {
+                    this.view.displayError('Добавьте хотя бы одну матрицу');
+                    return;
+                }
+                
+                try {
+                    let result;
+                    let operationName;
+                    
+                    switch (operation) {
+                        case 'add':
+                            if (matrices.length < 2) {
+                                throw new Error('Для сложения нужны две матрицы');
+                            }
+                            result = this.model.addMatrices(matrices[0], matrices[1]);
+                            operationName = 'Сложение матриц';
+                            break;
+                            
+                        case 'subtract':
+                            if (matrices.length < 2) {
+                                throw new Error('Для вычитания нужны две матрицы');
+                            }
+                            result = this.model.subtractMatrices(matrices[0], matrices[1]);
+                            operationName = 'Вычитание матриц';
+                            break;
+                            
+                        case 'multiply':
+                            if (matrices.length < 2) {
+                                throw new Error('Для умножения нужны две матрицы');
+                            }
+                            result = this.model.multiplyMatrices(matrices[0], matrices[1]);
+                            operationName = 'Умножение матриц';
+                            break;
+                            
+                        case 'scalar':
+                            const scalar = parseFloat(prompt('Введите скаляр:', '2'));
+                            if (isNaN(scalar)) {
+                                throw new Error('Введите корректное числовое значение скаляра');
+                            }
+                            result = this.model.multiplyByScalar(matrices[0], scalar);
+                            operationName = `Умножение на скаляр (${scalar})`;
+                            break;
+                            
+                        case 'transpose':
+                            result = this.model.transposeMatrix(matrices[0]);
+                            operationName = 'Транспонирование матрицы';
+                            break;
+                            
+                        case 'determinant':
+                            result = this.model.determinant(matrices[0]);
+                            operationName = 'Определитель матрицы';
+                            break;
+                            
+                        default:
+                            throw new Error('Выбранная операция еще не реализована');
+                    }
+                    
+                    this.view.displayResult(result, operationName);
+                    this.model.addToHistory(operationName, result);
+                    this.updateHistory();
+                    
+                } catch (error) {
+                    this.view.displayError(error.message);
+                }
+            }
+
+            generateMatrix() {
+                const template = document.getElementById('matrixTemplate').value;
+                const rows = parseInt(document.getElementById('templateRows').value) || 3;
+                const cols = parseInt(document.getElementById('templateCols').value) || 3;
+                
+                if (rows < 1 || cols < 1) {
+                    this.view.displayError('Размеры матрицы должны быть положительными числами');
+                    return;
+                }
+                
+                const matrices = Object.values(this.model.matrices);
+                if (matrices.length === 0) {
+                    this.view.displayError('Нет матриц для обновления');
+                    return;
+                }
+                
+                let values = [];
+                if (template === 'diagonal') {
+                    const valuesInput = prompt('Введите значения диагонали через запятую:', '1,2,3');
+                    if (valuesInput) {
+                        values = valuesInput.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                    }
+                }
+                
+                const matrixData = this.model.generateMatrix(template, rows, cols, values);
+                this.model.updateMatrix(matrices[0].id, matrixData);
+                this.view.updateMatrixTable(matrices[0]);
+            }
+
+            importMatrix() {
+                const text = document.getElementById('textInput').value;
+                if (!text) {
+                    this.view.displayError('Введите матрицу в текстовом поле');
+                    return;
+                }
+                
+                try {
+                    const matrixData = this.model.parseMatrix(text);
+                    const matrices = Object.values(this.model.matrices);
+                    
+                    if (matrices.length === 0) {
+                        this.addMatrix(matrixData.length, matrixData[0].length);
+                    }
+                    
+                    const firstMatrix = matrices[0];
+                    this.model.resizeMatrix(firstMatrix.id, matrixData.length, matrixData[0].length);
+                    this.model.updateMatrix(firstMatrix.id, matrixData);
+                    this.view.updateMatrixTable(firstMatrix);
+                    
+                    this.view.displayResult('Матрица успешно импортирована', 'Импорт матрицы');
+                } catch (error) {
+                    this.view.displayError(error.message);
+                }
+            }
+
+            exportMatrix() {
+                const matrices = Object.values(this.model.matrices);
+                if (matrices.length === 0) {
+                    this.view.displayError('Нет матриц для экспорта');
+                    return;
+                }
+                
+                const matrixData = matrices[0].data;
+                const text = this.model.matrixToString(matrixData);
+                document.getElementById('textInput').value = text;
+                
+                this.view.displayResult('Матрица экспортирована в текстовое поле', 'Экспорт матрицы');
+            }
+
+            saveResultAsMatrix(data) {
+                if (!Array.isArray(data)) {
+                    this.view.displayError('Результат не является матрицей');
+                    return;
+                }
+                
+                const rows = data.length;
+                const cols = data[0].length;
+                this.addMatrix(rows, cols);
+
+                const matrices = Object.values(this.model.matrices);
+                const lastMatrix = matrices[matrices.length - 1];
+                
+                this.model.updateMatrix(lastMatrix.id, data);
+                this.view.updateMatrixTable(lastMatrix);
+                
+                this.view.displayResult('Результат сохранен как новая матрица', 'Сохранение результата');
+            }
+            displayHistoryItem(item) {
+                this.view.displayResult(item.result, item.operation);
+            }
+            updateHistory() {
+                this.view.updateHistory(this.model.history);
+            }
+            clearAll() {
+                if (confirm('Вы уверены, что хотите удалить все матрицы?')) {
+                    for (const id of Object.keys(this.model.matrices)) {
+                        this.view.removeMatrixUI(id);
+                    }
+                    this.model.matrices = {};
+                    this.model.clearHistory();
+                    this.updateHistory();
+                    this.addMatrix(3, 3);
+                    this.addMatrix(3, 3);
+                }
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const model = new MatrixModel();
+            const view = new MatrixView();
+            const controller = new MatrixController(model, view);
+            window.matrixApp = controller;
+        });
+    </script>
+</body>
+</html>
